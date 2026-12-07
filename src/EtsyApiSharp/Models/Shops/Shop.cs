@@ -260,6 +260,20 @@ public class Shop
     public bool IsShopUsBased { get; set; }
 
     /// <summary>
+    /// When true, the shop is an EU trader opted in to selling digital listings in the EEA and Northern Ireland.
+    /// Only returned to the shop owner.
+    /// </summary>
+    [JsonPropertyName("is_eea_trader_for_digital_listings")]
+    public bool? IsEeaTraderForDigitalListings { get; set; }
+
+    /// <summary>
+    /// When true, the shop is an EU trader opted in to selling physical listings in the EEA and Northern Ireland.
+    /// Only returned to the shop owner.
+    /// </summary>
+    [JsonPropertyName("is_eea_trader_for_physical_listings")]
+    public bool? IsEeaTraderForPhysicalListings { get; set; }
+
+    /// <summary>
     /// The total number of sales ([transactions](/documentation/reference#tag/Shop-Receipt-Transactions)) for this shop
     /// </summary>
     [JsonPropertyName("transaction_sold_count")]

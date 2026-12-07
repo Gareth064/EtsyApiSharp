@@ -57,6 +57,21 @@ public class EtsyShopManagementServiceTests
     }
 
     [Fact]
+    public async Task GetShopAsync_EeaTraderFlagsPresent_ParsesNullableFlags()
+    {
+        var handler = new StubHttpMessageHandler(_ => Task.FromResult(JsonResponse(
+            HttpStatusCode.OK,
+            "{\"shop_id\":123,\"is_eea_trader_for_digital_listings\":true,\"is_eea_trader_for_physical_listings\":false}")));
+        var service = CreateService(new StubHttpClientFactory(handler));
+
+        var result = await service.GetShopAsync(123);
+
+        Assert.True(result.Success);
+        Assert.True(result.Data?.IsEeaTraderForDigitalListings);
+        Assert.False(result.Data?.IsEeaTraderForPhysicalListings);
+    }
+
+    [Fact]
     public async Task FindShopsAsync_PopulatedFilter_EncodesNameAndPagination()
     {
         var handler = new StubHttpMessageHandler(request =>
