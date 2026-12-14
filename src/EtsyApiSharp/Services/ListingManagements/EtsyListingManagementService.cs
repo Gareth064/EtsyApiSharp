@@ -155,7 +155,6 @@ public class EtsyListingManagementService : IEtsyListingManagementService
     public Task<ApiResponse<EtsyListResponse<ShopListingWithAssociations>>> GetListingsByListingIdsAsync(
         IReadOnlyCollection<long> listingIds,
         IReadOnlyCollection<ListingInclude>? includes = null,
-        bool? legacy = null,
         string? currency = null,
         string? buyerCountry = null,
         CancellationToken cancellationToken = default)
@@ -166,7 +165,6 @@ public class EtsyListingManagementService : IEtsyListingManagementService
             ["listing_ids"] = string.Join(',', listingIds)
         };
         AddIncludes(query, includes);
-        AddBoolean(query, "legacy", legacy);
         AddString(query, "currency", currency);
         AddString(query, "buyer_country", buyerCountry);
 
@@ -184,7 +182,6 @@ public class EtsyListingManagementService : IEtsyListingManagementService
         ValidateId(shopId, nameof(shopId));
         ValidatePagination(filter);
         var query = CreatePaginationQuery(filter);
-        AddBoolean(query, "legacy", filter?.Legacy);
 
         return SendListAsync<ShopListingWithAssociations>(HttpMethod.Get, Url.ListingUrls.GetFeaturedListingsByShop(shopId), query, null, cancellationToken);
     }
@@ -230,7 +227,6 @@ public class EtsyListingManagementService : IEtsyListingManagementService
         ValidateId(receiptId, nameof(receiptId));
         ValidatePagination(filter);
         var query = CreatePaginationQuery(filter);
-        AddBoolean(query, "legacy", filter?.Legacy);
 
         return SendListAsync<ShopListingWithAssociations>(HttpMethod.Get, Url.ListingUrls.GetListingsByShopReceipt(shopId, receiptId), query, accessToken, cancellationToken);
     }
@@ -254,7 +250,6 @@ public class EtsyListingManagementService : IEtsyListingManagementService
             query["sort_on"] = filter.SortOn.ToString();
             query["sort_order"] = filter.SortOrder.ToString();
         }
-        AddBoolean(query, "legacy", filter?.Legacy);
 
         return SendListAsync<ShopListingWithAssociations>(HttpMethod.Get, Url.ListingUrls.GetListingsByShopSectionId(shopId), query, null, cancellationToken);
     }
@@ -337,14 +332,12 @@ public class EtsyListingManagementService : IEtsyListingManagementService
     /// Executes the Get Listings By Shop Return Policy operation.
     /// </summary>
 
-    public Task<ApiResponse<EtsyListResponse<ShopListingWithAssociations>>> GetListingsByShopReturnPolicyAsync(string accessToken, long shopId, long returnPolicyId, bool? legacy = null, CancellationToken cancellationToken = default)
+    public Task<ApiResponse<EtsyListResponse<ShopListingWithAssociations>>> GetListingsByShopReturnPolicyAsync(string accessToken, long shopId, long returnPolicyId, CancellationToken cancellationToken = default)
     {
         ValidateAccessToken(accessToken);
         ValidateId(shopId, nameof(shopId));
         ValidateId(returnPolicyId, nameof(returnPolicyId));
-        var query = new Dictionary<string, string>();
-        AddBoolean(query, "legacy", legacy);
-        return SendListAsync<ShopListingWithAssociations>(HttpMethod.Get, Url.ListingUrls.GetListingsByShopReturnPolicy(shopId, returnPolicyId), query, accessToken, cancellationToken);
+        return SendListAsync<ShopListingWithAssociations>(HttpMethod.Get, Url.ListingUrls.GetListingsByShopReturnPolicy(shopId, returnPolicyId), null, accessToken, cancellationToken);
     }
     /// <summary>
     /// Executes the Get Listings Shipping By Listing Ids operation.
@@ -516,14 +509,12 @@ public class EtsyListingManagementService : IEtsyListingManagementService
     /// Executes the Get Listing Product operation.
     /// </summary>
 
-    public Task<ApiResponse<ListingInventoryProduct>> GetListingProductAsync(string accessToken, long listingId, long productId, bool? legacy = null, CancellationToken cancellationToken = default)
+    public Task<ApiResponse<ListingInventoryProduct>> GetListingProductAsync(string accessToken, long listingId, long productId, CancellationToken cancellationToken = default)
     {
         ValidateAccessToken(accessToken);
         ValidateId(listingId, nameof(listingId));
         ValidateId(productId, nameof(productId));
-        var query = new Dictionary<string, string>();
-        AddBoolean(query, "legacy", legacy);
-        return SendSingleAsync<ListingInventoryProduct>(HttpMethod.Get, Url.ListingUrls.GetListingProduct(listingId, productId), query, accessToken, cancellationToken);
+        return SendSingleAsync<ListingInventoryProduct>(HttpMethod.Get, Url.ListingUrls.GetListingProduct(listingId, productId), null, accessToken, cancellationToken);
     }
     /// <summary>
     /// Executes the Get Listing Personalization operation.

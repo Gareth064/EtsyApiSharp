@@ -49,7 +49,6 @@ public class EtsyReceiptManagementService : IEtsyReceiptManagementService
         string accessToken,
         long shopId,
         long receiptId,
-        bool? legacy = null,
         CancellationToken cancellationToken = default)
     {
         ValidateId(shopId, nameof(shopId));
@@ -58,7 +57,7 @@ public class EtsyReceiptManagementService : IEtsyReceiptManagementService
         return SendAsync<ShopReceipt>(
             HttpMethod.Get,
             Url.ReceiptUrls.GetShopReceipt(shopId, receiptId),
-            BuildLegacyQuery(legacy),
+            null,
             accessToken,
             null,
             cancellationToken);
@@ -93,7 +92,6 @@ public class EtsyReceiptManagementService : IEtsyReceiptManagementService
         long shopId,
         long receiptId,
         UpdateShopReceiptRequest update,
-        bool? legacy = null,
         CancellationToken cancellationToken = default)
     {
         ValidateId(shopId, nameof(shopId));
@@ -110,7 +108,7 @@ public class EtsyReceiptManagementService : IEtsyReceiptManagementService
         return SendAsync<ShopReceipt>(
             HttpMethod.Put,
             Url.ReceiptUrls.GetShopReceipt(shopId, receiptId),
-            BuildLegacyQuery(legacy),
+            null,
             accessToken,
             new FormUrlEncodedContent(formData),
             cancellationToken);
@@ -124,7 +122,6 @@ public class EtsyReceiptManagementService : IEtsyReceiptManagementService
         long shopId,
         long receiptId,
         CreateReceiptShipmentRequest shipment,
-        bool? legacy = null,
         CancellationToken cancellationToken = default)
     {
         ValidateId(shopId, nameof(shopId));
@@ -134,7 +131,7 @@ public class EtsyReceiptManagementService : IEtsyReceiptManagementService
         return SendAsync<ShopReceipt>(
             HttpMethod.Post,
             Url.ReceiptUrls.CreateReceiptShipment(shopId, receiptId),
-            BuildLegacyQuery(legacy),
+            null,
             accessToken,
             HttpContentHelper.CreateJsonContent(shipment, ignoreNullValues: true),
             cancellationToken);
@@ -191,7 +188,6 @@ public class EtsyReceiptManagementService : IEtsyReceiptManagementService
         string accessToken,
         long shopId,
         long receiptId,
-        bool? legacy = null,
         CancellationToken cancellationToken = default)
     {
         ValidateId(shopId, nameof(shopId));
@@ -200,7 +196,7 @@ public class EtsyReceiptManagementService : IEtsyReceiptManagementService
         return SendAsync<EtsyListResponse<ShopReceiptTransaction>>(
             HttpMethod.Get,
             Url.ReceiptUrls.GetShopReceiptTransactionsByReceipt(shopId, receiptId),
-            BuildLegacyQuery(legacy),
+            null,
             accessToken,
             null,
             cancellationToken);
@@ -292,7 +288,6 @@ public class EtsyReceiptManagementService : IEtsyReceiptManagementService
         AddBoolean(query, "was_shipped", filter.WasShipped);
         AddBoolean(query, "was_delivered", filter.WasDelivered);
         AddBoolean(query, "was_canceled", filter.WasCancelled);
-        AddBoolean(query, "legacy", filter.Legacy);
         return query;
     }
 
@@ -303,26 +298,7 @@ public class EtsyReceiptManagementService : IEtsyReceiptManagementService
 
         var query = new Dictionary<string, string>();
         AddPagination(query, filter);
-
-        var legacy = filter switch
-        {
-            GetShopReceiptTransactionsByListingFilter listingFilter => listingFilter.Legacy,
-            GetShopReceiptTransactionsByShopFilter shopFilter => shopFilter.Legacy,
-            _ => null
-        };
-        AddBoolean(query, "legacy", legacy);
         return query;
-    }
-
-    private static IReadOnlyDictionary<string, string>? BuildLegacyQuery(bool? legacy)
-    {
-        if (legacy is null)
-            return null;
-
-        return new Dictionary<string, string>
-        {
-            ["legacy"] = FormatBoolean(legacy.Value)
-        };
     }
 
     private static void AddPagination(Dictionary<string, string> query, EtsyFilterBase filter)

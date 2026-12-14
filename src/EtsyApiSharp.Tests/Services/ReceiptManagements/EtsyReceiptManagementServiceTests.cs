@@ -19,7 +19,7 @@ public class EtsyReceiptManagementServiceTests
         {
             Assert.Equal(HttpMethod.Get, request.Method);
             Assert.Equal(
-                "https://openapi.etsy.com/v3/application/shops/123/receipts/456?legacy=true",
+                "https://openapi.etsy.com/v3/application/shops/123/receipts/456",
                 request.RequestUri?.ToString());
             Assert.Equal("Bearer", request.Headers.Authorization?.Scheme);
             Assert.Equal("123.access-token", request.Headers.Authorization?.Parameter);
@@ -31,7 +31,7 @@ public class EtsyReceiptManagementServiceTests
         var factory = new StubHttpClientFactory(handler);
         var service = CreateService(factory);
 
-        var result = await service.GetShopReceiptAsync("123.access-token", 123, 456, legacy: true);
+        var result = await service.GetShopReceiptAsync("123.access-token", 123, 456);
 
         Assert.Equal(EtsyReceiptManagementService.HttpClientName, factory.RequestedName);
         Assert.True(result.Success);
@@ -41,7 +41,7 @@ public class EtsyReceiptManagementServiceTests
         Assert.Equal(42, result.Data?.Transactions.Single().Variations.Single().QuestionId);
         Assert.Equal(3000000000L, result.Data?.Refunds.Single().CreatedTimestamp);
         Assert.Equal(
-            "https://openapi.etsy.com/v3/application/shops/123/receipts/456?legacy=true",
+            "https://openapi.etsy.com/v3/application/shops/123/receipts/456",
             result.RequestedResource);
     }
 
@@ -80,7 +80,7 @@ public class EtsyReceiptManagementServiceTests
             Assert.Contains("was_shipped=false", query);
             Assert.Contains("was_delivered=true", query);
             Assert.Contains("was_canceled=false", query);
-            Assert.Contains("legacy=true", query);
+            Assert.DoesNotContain("legacy=", query);
             return Task.FromResult(JsonResponse(
                 HttpStatusCode.OK,
                 "{\"count\":1,\"results\":[{\"receipt_id\":456}]}"));
@@ -99,8 +99,7 @@ public class EtsyReceiptManagementServiceTests
             WasPaid = true,
             WasShipped = false,
             WasDelivered = true,
-            WasCancelled = false,
-            Legacy = true
+            WasCancelled = false
         };
 
         var result = await service.GetShopReceiptsAsync("123.access-token", 123, filter);
@@ -111,7 +110,7 @@ public class EtsyReceiptManagementServiceTests
     }
 
     [Fact]
-    public async Task GetShopReceiptTransactionsByListingAsync_Filter_SendsPaginationAndLegacy()
+    public async Task GetShopReceiptTransactionsByListingAsync_Filter_SendsPaginationWithoutLegacy()
     {
         var handler = new StubHttpMessageHandler(request =>
         {
@@ -119,7 +118,7 @@ public class EtsyReceiptManagementServiceTests
             AssertOAuthHeaders(request);
             Assert.Equal(
                 "https://openapi.etsy.com/v3/application/shops/123/listings/456/transactions" +
-                "?limit=100&offset=25&legacy=false",
+                "?limit=100&offset=25",
                 request.RequestUri?.ToString());
             return Task.FromResult(JsonResponse(HttpStatusCode.OK, "{\"count\":1,\"results\":[{\"transaction_id\":789}]}"));
         });
@@ -127,8 +126,7 @@ public class EtsyReceiptManagementServiceTests
         var filter = new GetShopReceiptTransactionsByListingFilter
         {
             Limit = 100,
-            Offset = 25,
-            Legacy = false
+            Offset = 25
         };
 
         var result = await service.GetShopReceiptTransactionsByListingAsync(
@@ -149,7 +147,7 @@ public class EtsyReceiptManagementServiceTests
             Assert.Equal(HttpMethod.Put, request.Method);
             AssertOAuthHeaders(request);
             Assert.Equal(
-                "https://openapi.etsy.com/v3/application/shops/123/receipts/456?legacy=false",
+                "https://openapi.etsy.com/v3/application/shops/123/receipts/456",
                 request.RequestUri?.ToString());
             Assert.Equal("application/x-www-form-urlencoded", request.Content?.Headers.ContentType?.MediaType);
             Assert.Equal("was_paid=true&was_shipped=false", await request.Content!.ReadAsStringAsync());
@@ -161,8 +159,7 @@ public class EtsyReceiptManagementServiceTests
             "123.access-token",
             123,
             456,
-            new UpdateShopReceiptRequest { WasPaid = true, WasShipped = false },
-            legacy: false);
+            new UpdateShopReceiptRequest { WasPaid = true, WasShipped = false });
 
         Assert.True(result.Success);
         Assert.True(result.Data?.IsPaid);
@@ -244,14 +241,14 @@ public class EtsyReceiptManagementServiceTests
         {
             Assert.Equal(HttpMethod.Get, request.Method);
             Assert.Equal(
-                "https://openapi.etsy.com/v3/application/shops/123/receipts/456/transactions?legacy=true",
+                "https://openapi.etsy.com/v3/application/shops/123/receipts/456/transactions",
                 request.RequestUri?.ToString());
             AssertOAuthHeaders(request);
             return Task.FromResult(JsonResponse(HttpStatusCode.OK, "{\"count\":1,\"results\":[{\"transaction_id\":789}]}"));
         });
         var service = CreateService(new StubHttpClientFactory(handler));
 
-        var result = await service.GetShopReceiptTransactionsByReceiptAsync("123.access-token", 123, 456, legacy: true);
+        var result = await service.GetShopReceiptTransactionsByReceiptAsync("123.access-token", 123, 456);
 
         Assert.True(result.Success);
         Assert.Equal(789, result.Data?.Results.Single().TransactionId);
@@ -264,7 +261,7 @@ public class EtsyReceiptManagementServiceTests
         {
             Assert.Equal(HttpMethod.Get, request.Method);
             Assert.Equal(
-                "https://openapi.etsy.com/v3/application/shops/123/transactions?limit=10&offset=2&legacy=false",
+                "https://openapi.etsy.com/v3/application/shops/123/transactions?limit=10&offset=2",
                 request.RequestUri?.ToString());
             AssertOAuthHeaders(request);
             return Task.FromResult(JsonResponse(HttpStatusCode.OK, "{\"count\":1,\"results\":[{\"transaction_id\":789}]}"));
@@ -274,7 +271,7 @@ public class EtsyReceiptManagementServiceTests
         var result = await service.GetShopReceiptTransactionsByShopAsync(
             "123.access-token",
             123,
-            new GetShopReceiptTransactionsByShopFilter { Limit = 10, Offset = 2, Legacy = false });
+            new GetShopReceiptTransactionsByShopFilter { Limit = 10, Offset = 2 });
 
         Assert.True(result.Success);
         Assert.Equal(789, result.Data?.Results.Single().TransactionId);

@@ -5,8 +5,4 @@ namespace EtsyApiSharp.Models.Filters;
 
 public class GetListingsByShopReceiptFilter : EtsyFilterBase
 {
-    /// <summary>
-    /// Gets or sets the Legacy.
-    /// </summary>
-    public bool? Legacy { get; set; }
 }
