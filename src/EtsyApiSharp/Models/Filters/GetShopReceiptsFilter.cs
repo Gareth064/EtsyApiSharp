@@ -47,8 +47,4 @@ public class GetShopReceiptsFilter : EtsyFilterBase
     /// Gets or sets the Was Delivered.
     /// </summary>
     public bool? WasDelivered { get; set; }
-    /// <summary>
-    /// Gets or sets the Legacy.
-    /// </summary>
-    public bool? Legacy { get; set; }
 }

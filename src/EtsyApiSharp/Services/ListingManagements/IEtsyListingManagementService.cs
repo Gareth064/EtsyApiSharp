@@ -41,7 +41,7 @@ public interface IEtsyListingManagementService
     /// <summary>
     /// Executes the Get Listings By Listing Ids operation.
     /// </summary>
-    Task<ApiResponse<EtsyListResponse<ShopListingWithAssociations>>> GetListingsByListingIdsAsync(IReadOnlyCollection<long> listingIds, IReadOnlyCollection<ListingInclude>? includes = null, bool? legacy = null, string? currency = null, string? buyerCountry = null, CancellationToken cancellationToken = default);
+    Task<ApiResponse<EtsyListResponse<ShopListingWithAssociations>>> GetListingsByListingIdsAsync(IReadOnlyCollection<long> listingIds, IReadOnlyCollection<ListingInclude>? includes = null, string? currency = null, string? buyerCountry = null, CancellationToken cancellationToken = default);
     /// <summary>
     /// Executes the Get Featured Listings By Shop operation.
     /// </summary>
@@ -93,7 +93,7 @@ public interface IEtsyListingManagementService
     /// <summary>
     /// Executes the Get Listings By Shop Return Policy operation.
     /// </summary>
-    Task<ApiResponse<EtsyListResponse<ShopListingWithAssociations>>> GetListingsByShopReturnPolicyAsync(string accessToken, long shopId, long returnPolicyId, bool? legacy = null, CancellationToken cancellationToken = default);
+    Task<ApiResponse<EtsyListResponse<ShopListingWithAssociations>>> GetListingsByShopReturnPolicyAsync(string accessToken, long shopId, long returnPolicyId, CancellationToken cancellationToken = default);
     /// <summary>
     /// Executes the Get Listings Shipping By Listing Ids operation.
     /// </summary>
@@ -149,7 +149,7 @@ public interface IEtsyListingManagementService
     /// <summary>
     /// Executes the Get Listing Product operation.
     /// </summary>
-    Task<ApiResponse<ListingInventoryProduct>> GetListingProductAsync(string accessToken, long listingId, long productId, bool? legacy = null, CancellationToken cancellationToken = default);
+    Task<ApiResponse<ListingInventoryProduct>> GetListingProductAsync(string accessToken, long listingId, long productId, CancellationToken cancellationToken = default);
     /// <summary>
     /// Executes the Get Listing Personalization operation.
     /// </summary>

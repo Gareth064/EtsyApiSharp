@@ -15,8 +15,4 @@ public class GetListingsByShopSectionIdFilter : EtsyFilterBase
     /// Gets or sets the Sort Order.
     /// </summary>
     public ListingSortOrder SortOrder { get; set; } = ListingSortOrder.desc;
-    /// <summary>
-    /// Gets or sets the Legacy.
-    /// </summary>
-    public bool? Legacy { get; set; }
 }
