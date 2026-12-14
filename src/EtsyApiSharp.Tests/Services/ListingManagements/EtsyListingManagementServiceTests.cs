@@ -180,13 +180,13 @@ public class EtsyListingManagementServiceTests
     }
 
     [Fact]
-    public async Task GetListingsByShopReceiptAsync_Filter_SendsTransactionsScopeBearerTokenAndLegacy()
+    public async Task GetListingsByShopReceiptAsync_Filter_SendsTransactionsScopeBearerTokenWithoutLegacy()
     {
         var handler = new StubHttpMessageHandler(request =>
         {
             Assert.Equal("Bearer", request.Headers.Authorization?.Scheme);
             Assert.Equal(
-                "https://openapi.etsy.com/v3/application/shops/123/receipts/456/listings?limit=10&offset=2&legacy=false",
+                "https://openapi.etsy.com/v3/application/shops/123/receipts/456/listings?limit=10&offset=2",
                 request.RequestUri?.AbsoluteUri);
             return Task.FromResult(JsonResponse(HttpStatusCode.OK, "{\"count\":0,\"results\":[]}"));
         });
@@ -196,7 +196,7 @@ public class EtsyListingManagementServiceTests
             "123.access-token",
             123,
             456,
-            new GetListingsByShopReceiptFilter { Limit = 10, Offset = 2, Legacy = false });
+            new GetListingsByShopReceiptFilter { Limit = 10, Offset = 2 });
 
         Assert.True(result.Success);
     }
@@ -286,13 +286,13 @@ public class EtsyListingManagementServiceTests
         var handler = new StubHttpMessageHandler(request =>
         {
             Assert.Equal(
-                "https://openapi.etsy.com/v3/application/listings/batch?listing_ids=123%2C456&includes=images&legacy=true&currency=GBP&buyer_country=GB",
+                "https://openapi.etsy.com/v3/application/listings/batch?listing_ids=123%2C456&includes=images&currency=GBP&buyer_country=GB",
                 request.RequestUri?.AbsoluteUri);
             return Task.FromResult(JsonResponse(HttpStatusCode.OK, "{\"count\":0,\"results\":[]}"));
         });
         var service = CreateService(new StubHttpClientFactory(handler));
 
-        var result = await service.GetListingsByListingIdsAsync(new long[] { 123, 456 }, new[] { ListingInclude.Images }, true, "GBP", "GB");
+        var result = await service.GetListingsByListingIdsAsync(new long[] { 123, 456 }, new[] { ListingInclude.Images }, "GBP", "GB");
 
         Assert.True(result.Success);
     }
@@ -380,7 +380,7 @@ public class EtsyListingManagementServiceTests
         await service.DeleteListingAsync("123.token", 20);
         await service.UpdateListingPropertyAsync("123.token", 10, 20, 30, new UpdateListingPropertyRequest { ValueIds = new long[] { 40 }, Values = new[] { "Blue" } });
         await service.DeleteListingPropertyAsync("123.token", 10, 20, 30);
-        await service.GetListingsByShopReturnPolicyAsync("123.token", 10, 50, legacy: true);
+        await service.GetListingsByShopReturnPolicyAsync("123.token", 10, 50);
         await service.GetListingsShippingByListingIdsAsync("123.token", new long[] { 20, 21 });
 
         var createRequest = requests.Dequeue();
@@ -395,7 +395,7 @@ public class EtsyListingManagementServiceTests
         Assert.Equal(HttpMethod.Put, requests.Peek().Method);
         Assert.Equal("/v3/application/shops/10/listings/20/properties/30", requests.Dequeue().RequestUri?.AbsolutePath);
         Assert.Equal(HttpMethod.Delete, requests.Dequeue().Method);
-        Assert.Equal("legacy=true", requests.Dequeue().RequestUri?.Query.TrimStart('?'));
+        Assert.Empty(requests.Dequeue().RequestUri?.Query ?? string.Empty);
         Assert.Equal("listing_ids=20%2C21", requests.Dequeue().RequestUri?.Query.TrimStart('?'));
     }
 
