@@ -21,7 +21,7 @@ public class EtsyShopManagementServiceTests
             Assert.Equal("client-id:shared-secret", request.Headers.GetValues("x-api-key").Single());
             return Task.FromResult(JsonResponse(
                 HttpStatusCode.OK,
-                "{\"shop_id\":123,\"created_timestamp\":3000000000,\"updated_timestamp\":3000000001,\"title\":null}"));
+                "{\"shop_id\":123,\"created_timestamp\":3000000000,\"updated_timestamp\":3000000001,\"title\":null,\"is_eea_trader_for_digital_listings\":true,\"is_eea_trader_for_physical_listings\":false}"));
         });
         var factory = new StubHttpClientFactory(handler);
         var service = CreateService(factory);
@@ -34,6 +34,8 @@ public class EtsyShopManagementServiceTests
         Assert.Equal(3000000000L, result.Data?.CreatedTimestamp);
         Assert.Equal(3000000001L, result.Data?.UpdatedTimestamp);
         Assert.Null(result.Data?.Title);
+        Assert.True(result.Data?.IsEeaTraderForDigitalListings);
+        Assert.False(result.Data?.IsEeaTraderForPhysicalListings);
         Assert.Equal("https://openapi.etsy.com/v3/application/shops/123", result.RequestedResource);
     }
 
@@ -54,6 +56,21 @@ public class EtsyShopManagementServiceTests
 
         Assert.True(result.Success);
         Assert.Equal(456, result.Data?.UserId);
+    }
+
+    [Fact]
+    public async Task GetShopAsync_EeaTraderFlagsPresent_ParsesNullableFlags()
+    {
+        var handler = new StubHttpMessageHandler(_ => Task.FromResult(JsonResponse(
+            HttpStatusCode.OK,
+            "{\"shop_id\":123,\"is_eea_trader_for_digital_listings\":true,\"is_eea_trader_for_physical_listings\":false}")));
+        var service = CreateService(new StubHttpClientFactory(handler));
+
+        var result = await service.GetShopAsync(123);
+
+        Assert.True(result.Success);
+        Assert.True(result.Data?.IsEeaTraderForDigitalListings);
+        Assert.False(result.Data?.IsEeaTraderForPhysicalListings);
     }
 
     [Fact]
