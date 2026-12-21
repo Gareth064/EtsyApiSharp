@@ -16,7 +16,6 @@ public interface IEtsyReceiptManagementService
         string accessToken,
         long shopId,
         long receiptId,
-        bool? legacy = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -36,7 +35,6 @@ public interface IEtsyReceiptManagementService
         long shopId,
         long receiptId,
         UpdateShopReceiptRequest update,
-        bool? legacy = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -47,7 +45,6 @@ public interface IEtsyReceiptManagementService
         long shopId,
         long receiptId,
         CreateReceiptShipmentRequest shipment,
-        bool? legacy = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -76,7 +73,6 @@ public interface IEtsyReceiptManagementService
         string accessToken,
         long shopId,
         long receiptId,
-        bool? legacy = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>
